@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>흥얼흥얼 – 허밍으로 만드는 내 노래</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef1f8;--panel:#fff;--ink:#1c2340;--sub:#5d678a;--line:#d5dbea;--acc:#4254d6;--accInk:#fff;--rec:#e2475d;--note:#4254d6;--sel:#f08a24;--grid:#e6eaf4;--black:#f4f6fb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12162a;--panel:#1b2140;--ink:#e8ecfa;--sub:#99a3c8;--line:#2e3760;--acc:#7f8dff;--accInk:#10143a;--rec:#ff6b80;--note:#7f8dff;--sel:#ffa94d;--grid:#262e52;--black:#171c36}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12162a;--panel:#1b2140;--ink:#e8ecfa;--sub:#99a3c8;--line:#2e3760;--acc:#7f8dff;--accInk:#10143a;--rec:#ff6b80;--note:#7f8dff;--sel:#ffa94d;--grid:#262e52;--black:#171c36}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:26px;margin:4px 0 2px}
+.lead{color:var(--sub);margin:0 0 18px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 10px}
+.live{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.big{font-size:56px;line-height:1;min-width:110px;font-weight:700}
+.meter{flex:1;min-width:160px}
+.bar{position:relative;height:10px;background:var(--grid);border-radius:6px}
+.bar i{position:absolute;top:-3px;width:4px;height:16px;border-radius:2px;background:var(--acc);left:50%;transition:left .08s}
+.hint{color:var(--sub);font-size:14px;margin:6px 0 0}
+button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.main{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
+button.rec{background:var(--rec);border-color:var(--rec);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.roll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--black)}
+canvas{display:block}
+.empty{color:var(--sub);padding:28px 12px;text-align:center}
+.sel{margin-top:10px;display:none}
+.sel.on{display:flex}
+#msg{color:var(--sub);font-size:14px;margin-top:8px;min-height:22px}
+textarea{width:100%;min-height:130px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;resize:vertical}
+.sel input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px;width:92px}
+textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#cnt{color:var(--sub);font-size:14px;align-self:center}
+.row label{display:flex;align-items:center;gap:6px;font-size:14px}
+.row input[type=number]{width:74px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+.kara{position:relative;background:var(--black);border:1px solid var(--line);border-radius:10px;padding:16px 12px;height:240px;overflow-y:auto;text-align:center}
+.kl{font-size:26px;line-height:1.6;margin:8px 0;opacity:.4}
+.kl.on{opacity:1}
+.ks{color:var(--ink)}
+.ks.done{color:var(--acc)}
+.ks.cur{color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(90deg,var(--acc) var(--p,0%),var(--ink) var(--p,0%))}
+.row input[type=text]{width:170px;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>흥얼흥얼</h1>
+  <p class="lead">허밍하면 음표가 되고, 우리가 함께 다듬어요. 이제 가사를 붙여요. 지금은 4단계예요.</p>
+
+  <section>
+    <h2>1. 허밍하기</h2>
+    <div class="live">
+      <div class="big" id="name">–</div>
+      <div class="meter">
+        <div class="bar"><i id="needle"></i></div>
+        <p class="hint" id="cents">마이크를 켜고 “아–” 하고 흥얼거려 보세요. 가운데면 음이 정확해요.</p>
+      </div>
+    </div>
+    <div class="row">
+      <button class="rec" id="recBtn">● 허밍 녹음 시작</button>
+      <button id="clearBtn" disabled>전부 지우기</button>
+      <button id="humBtn" disabled>내 허밍 듣기</button>
+      <label>빠르기 <input type="number" id="bpm" value="90" min="40" max="200" aria-label="빠르기 BPM"></label>
+      <label><input type="checkbox" id="metro"> 박자 소리 켜기 (이어폰 추천)</label>
+    </div>
+    <div id="msg"></div>
+  </section>
+
+  <section>
+    <h2>2. 내 멜로디</h2>
+    <div class="roll" id="roll"><div class="empty" id="empty">아직 음표가 없어요. 위에서 허밍을 녹음해 보세요.</div><canvas id="cv" hidden></canvas></div>
+    <div class="row">
+      <button class="main" id="playBtn" disabled>▶ 재생</button>
+      <button id="snapBtn" disabled>도레미로 맞추기</button>
+      <button id="qBtn" disabled>박자에 맞추기</button>
+      <select id="grid" aria-label="박자 단위"><option value="1">4분음표</option><option value="2" selected>8분음표</option><option value="4">16분음표</option></select>
+      <label><input type="checkbox" id="showCurve" checked> 내 목소리 선 보기</label>
+      <button id="upBtn" disabled>전체 키 ↑</button>
+      <button id="downBtn" disabled>전체 키 ↓</button>
+    </div>
+    <div class="row sel" id="sel">
+      <button id="nUp">선택 음 ↑</button>
+      <button id="nDown">선택 음 ↓</button>
+      <button id="nLong">길게</button>
+      <button id="nShort">짧게</button>
+      <input id="nLyr" placeholder="가사" aria-label="선택한 음표의 가사">
+      <button id="nSplit">음표 나누기</button>
+      <button id="nMerge">다음 음과 합치기</button>
+      <button id="nDel">삭제</button>
+    </div>
+    <p class="hint">음표를 눌러 선택하면 한 음씩 고칠 수 있어요. 눌렀을 때 소리도 들려요.</p>
+  </section>
+
+  <section>
+    <h2>3. 가사 붙이기</h2>
+    <textarea id="lyrics" placeholder="여기에 가사를 적어보세요. 줄바꿈은 자유예요."></textarea>
+    <div class="row">
+      <button class="main" id="attachBtn" disabled>가사를 음표에 붙이기</button>
+      <span id="cnt"></span>
+    </div>
+    <p class="hint" id="msg2">한 글자가 음표 하나에 차례대로 붙어요. 글자가 더 많으면 음표를 나누고, 적으면 합쳐서 맞춰요.</p>
+  </section>
+
+  <section>
+    <h2>4. 노래방 화면</h2>
+    <div class="kara" id="kara"></div>
+    <div class="row">
+      <button class="main" id="kPlay" disabled>▶ 노래방 재생</button>
+      <label><input type="checkbox" id="guide" checked> 멜로디 소리 들려주기</label>
+    </div>
+    <p class="hint">멜로디 소리를 끄면 박자만 흐르는 화면을 보며 직접 불러볼 수 있어요.</p>
+  </section>
+
+  <section>
+    <h2>5. 노래 녹음하고 저장하기</h2>
+    <div class="row" style="margin-top:0">
+      <button class="rec" id="singBtn" disabled>● 노래 녹음</button>
+      <button id="myBtn" disabled>내 노래 듣기</button>
+      <button class="main" id="saveBtn" disabled>음원으로 저장 (WAV)</button>
+      <label>제목 <input type="text" id="title" placeholder="내 노래"></label>
+    </div>
+    <p class="hint" id="msg3">3초 카운트다운 뒤 노래방 화면이 흐르면서 녹음돼요. 이어폰을 끼면 멜로디 소리가 녹음에 섞이지 않아요.</p>
+  </section>
+</main>
+
+<script>
+const NAMES=["도","도#","레","레#","미","파","파#","솔","솔#","라","라#","시"];
+const MAJOR=[0,2,4,5,7,9,11];
+const $=id=>document.getElementById(id);
+const nm=m=>NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1);
+let notes=[],sel=-1,ac=null,stream=null,an=null,buf=null,frames=[],recording=false,t0=0,raf=0,playing=null;
+
+function ctx(){if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac}
+
+function detect(b,sr){
+  let e=0;for(let i=0;i<b.length;i++)e+=b[i]*b[i];
+  if(Math.sqrt(e/b.length)<0.006)return null;
+  const W=1024,tmax=Math.min(Math.floor(sr/80),b.length-W-1),tmin=Math.floor(sr/1000),d=new Float32Array(tmax+2);
+  for(let t=1;t<=tmax;t++){let q=0;for(let j=0;j<W;j++){const x=b[j]-b[j+t];q+=x*x}d[t]=q}
+  let run=0;for(let t=1;t<=tmax;t++){run+=d[t];d[t]=d[t]*t/run}
+  let T=-1;
+  for(let t=tmin;t<tmax;t++){if(d[t]<0.18){while(t+1<tmax&&d[t+1]<d[t])t++;T=t;break}}
+  if(T<0){let mn=1,mi=-1;for(let t=tmin;t<tmax;t++)if(d[t]<mn){mn=d[t];mi=t}if(mn>0.35)return null;T=mi}
+  const a=d[T-1],c=d[T],z=d[T+1],den=a-2*c+z,tt=den?T+(a-z)/(2*den):T;
+  return 69+12*Math.log2(sr/tt/440);
+}
+
+async function startMic(){
+  if(stream)return true;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const a=ctx(),src=a.createMediaStreamSource(stream);
+    an=a.createAnalyser();an.fftSize=2048;src.connect(an);buf=new Float32Array(an.fftSize);
+    return true;
+  }catch(e){
+    const why=!navigator.mediaDevices?"이 화면에서는 마이크 기능 자체가 막혀 있어요. 링크를 크롬이나 사파리 같은 일반 브라우저에서 열어 주세요.":(e&&e.name==="NotAllowedError"?"마이크 권한이 막혀 있어요. 일반 브라우저에서 열어 허용을 눌러 주세요. (앱 안의 화면에서는 막힐 수 있어요)":(e&&e.name==="NotFoundError"?"마이크를 찾지 못했어요. 기기에 마이크가 연결되어 있는지 확인해 주세요.":"마이크를 켜지 못했어요. ("+(e&&e.name||"오류")+")"));
+    $("msg").textContent=why;return false}
+}
+
+function loop(){
+  an.getFloatTimeDomainData(buf);
+  const m=detect(buf,ac.sampleRate);
+  if(m!=null){
+    const r=Math.round(m),c=(m-r)*100;
+    $("name").textContent=nm(r);
+    $("needle").style.left=(50+c)+"%";
+    $("cents").textContent=Math.abs(c)<12?"좋아요, 음이 정확해요":(c>0?"조금 높아요":"조금 낮아요");
+  }else{$("name").textContent="–";$("needle").style.left="50%"}
+  if(recording)frames.push({t:ac.currentTime-t0,m});
+  raf=requestAnimationFrame(loop);
+}
+
+let metro=null,rec=null,chunks=[],humURL=null,humAudio=null;
+async function toggleRec(){
+  if(!recording){
+    stopPlay();
+    if(!await startMic())return;
+    frames=[];t0=ac.currentTime;recording=true;
+    const keep=$("metro").checked;
+    if(keep){const click=()=>tone(100,ac.currentTime,0.04,0.2);click();metro=setInterval(click,60000/(+$("bpm").value||90))}
+    try{chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>chunks.push(e.data);
+      rec.onstop=()=>{if(humURL)URL.revokeObjectURL(humURL);humURL=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType}));$("humBtn").disabled=false};rec.start()}catch(e){rec=null}
+    $("recBtn").textContent="■ 녹음 끝내기";$("msg").textContent=keep?"박자 소리에 맞춰 흥얼거려 보세요.":"녹음 중… 한 음 한 음 또렷하게 흥얼거려 보세요.";
+    cancelAnimationFrame(raf);loop();
+  }else{
+    recording=false;clearInterval(metro);$("recBtn").textContent="● 허밍 녹음 시작";
+    if(rec&&rec.state!=="inactive")rec.stop();
+    const got=segment(frames,$("metro").checked);
+    if(got.length){notes=got;sel=-1;$("msg").textContent=got.length+"개의 음을 찾았어요. 재생하거나 ‘내 허밍 듣기’로 비교해 보세요.";}
+    else $("msg").textContent="음을 찾지 못했어요. 조용한 곳에서 조금 더 크게 흥얼거려 보세요.";
+    refresh();
+  }
+}
+const med=a=>{const x=[...a].sort((p,q)=>p-q);return x[x.length>>1]};
+function segment(fr,keep){
+  const v=fr.filter(f=>f.m!=null).map(f=>f.m);
+  if(!v.length)return [];
+  const off=med(v.map(x=>x-Math.round(x)));
+  const out=[];let cur=null,pend=[];
+  const close=()=>{if(cur&&cur.v.length>=2)out.push({m:Math.round(med(cur.v)),s:cur.s,d:cur.e-cur.s+0.05})};
+  for(const f of fr){
+    if(f.m==null){if(cur&&f.t-cur.e>0.12){close();cur=null;pend=[]}continue}
+    const m=f.m-off;
+    if(!cur){cur={s:f.t,e:f.t,v:[m]};continue}
+    if(Math.abs(m-med(cur.v.slice(-10)))<0.75){cur.v.push(m);cur.e=f.t;pend=[]}
+    else{pend.push({t:f.t,m});
+      if(pend.length>=4){const p=pend.map(x=>x.m);
+        if(Math.max(...p)-Math.min(...p)<0.8){close();cur={s:pend[0].t,e:f.t,v:p};pend=[]}else pend.shift()}}
+  }
+  close();
+  const res=[];
+  out.forEach(n=>{const q=res[res.length-1];if(q&&q.m===n.m&&n.s-(q.s+q.d)<0.1)q.d=n.s+n.d-q.s;else res.push(n)});
+  const t00=keep?0:(res.length?res[0].s:0);
+  track=fr.filter(f=>f.m!=null).map(f=>({t:f.t-t00,m:f.m-off}));
+  return res.filter(n=>n.d>=0.1).map(n=>({m:n.m,s:Math.max(0,n.s-t00),d:n.d}));
+}
+$("humBtn").onclick=()=>{
+  if(!humURL)return;
+  if(humAudio&&!humAudio.paused){humAudio.pause();$("humBtn").textContent="내 허밍 듣기";return}
+  humAudio=new Audio(humURL);humAudio.onended=()=>{$("humBtn").textContent="내 허밍 듣기"};
+  humAudio.play();$("humBtn").textContent="■ 멈춤";
+};
+$("qBtn").onclick=()=>{track=[];
+  const g=60/(+$("bpm").value||90)/(+$("grid").value);let prev=0;
+  notes.forEach(n=>{const s=Math.max(prev,Math.round(n.s/g)*g);let e=Math.round((n.s+n.d)/g)*g;if(e<=s)e=s+g;n.s=s;n.d=e-s;prev=e});
+  $("msg").textContent="음 길이를 박자에 맞춰 정리했어요.";refresh();
+};
+
+/* ---- 소리 ---- */
+function tone(m,when,dur,vol=0.25){
+  const a=ctx(),o=a.createOscillator(),g=a.createGain();
+  o.type="triangle";o.frequency.value=440*Math.pow(2,(m-69)/12);
+  g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(vol,when+0.02);
+  g.gain.setValueAtTime(vol,when+Math.max(0.03,dur-0.06));g.gain.linearRampToValueAtTime(0,when+dur);
+  o.connect(g).connect(a.destination);o.start(when);o.stop(when+dur+0.02);return o;
+}
+let ph=-1,oscs=[],animId=0,kg=[],track=[],cc={},sr=null,sChunks=[],songBlob=null,myAudio=null,counting=false;
+function setPlayTxt(t){$("playBtn").textContent=t;$("kPlay").textContent=t==="▶ 재생"?"▶ 노래방 재생":t}
+function play(){
+  if(playing){stopPlay();return}
+  const a=ctx(),st=a.currentTime+0.15,end=notes.reduce((x,n)=>Math.max(x,n.s+n.d),0);
+  oscs=$("guide").checked?notes.map(n=>tone(n.m,st+n.s,n.d)):[];
+  playing=true;setPlayTxt("■ 멈춤");
+  const step=()=>{
+    const t=a.currentTime-st;
+    if(t>end+0.3){stopPlay();return}
+    ph=t<0?-1:t;
+    if(ph>=0){const x=PAD+ph*PX,r=$("roll");if(x>r.scrollLeft+r.clientWidth*0.75||x<r.scrollLeft)r.scrollLeft=Math.max(0,x-r.clientWidth*0.25)}
+    kfill(t);draw();animId=requestAnimationFrame(step);
+  };
+  step();
+}
+function stopPlay(){
+  cancelAnimationFrame(animId);oscs.forEach(o=>{try{o.stop()}catch(e){}});oscs=[];
+  playing=null;ph=-1;setPlayTxt("▶ 재생");kfill(-1);draw();
+  if(sr&&sr.state==="recording")sr.stop();$("singBtn").textContent="● 노래 녹음";
+}
+function buildKara(){
+  const box=$("kara");box.innerHTML="";kg=[];let line=null;
+  notes.forEach(n=>{
+    if(n.l){
+      if(!line||n.br){line=document.createElement("div");line.className="kl on";box.appendChild(line)}
+      if(n.sp)line.appendChild(document.createTextNode(" "));
+      const el=document.createElement("span");el.className="ks";el.textContent=n.l;line.appendChild(el);
+      kg.push({el,line,s:n.s,e:n.s+n.d});
+    }else if(kg.length)kg[kg.length-1].e=n.s+n.d;
+  });
+  if(!kg.length)box.innerHTML='<p class="hint">가사를 음표에 붙이면 노래방 화면이 나타나요.</p>';
+  $("kPlay").disabled=$("singBtn").disabled=!notes.length;
+}
+function kfill(t){
+  let act=null;
+  kg.forEach(g=>{const c=g.el.classList;
+    if(t>=g.e){c.add("done");c.remove("cur")}
+    else if(t>=g.s){c.remove("done");c.add("cur");g.el.style.setProperty("--p",((t-g.s)/(g.e-g.s)*100)+"%");act=g.line}
+    else c.remove("done","cur")});
+  new Set(kg.map(g=>g.line)).forEach(l=>l.classList.toggle("on",t<0||l===act));
+  if(act){const b=$("kara");b.scrollTop=act.offsetTop-b.clientHeight/2+act.clientHeight/2}
+}
+
+/* ---- 그리기 ---- */
+const PX=110,RH=16,PAD=40;
+function css(v){return cc[v]||(cc[v]=getComputedStyle(document.documentElement).getPropertyValue(v).trim())}
+function draw(){
+  const cv=$("cv");
+  if(!notes.length){cv.hidden=true;$("empty").hidden=false;return}
+  $("empty").hidden=true;cv.hidden=false;
+  const lo=Math.min(...notes.map(n=>n.m))-2,hi=Math.max(...notes.map(n=>n.m))+2;
+  const end=Math.max(...notes.map(n=>n.s+n.d))+0.5;
+  const W=Math.max(300,PAD+end*PX),RW=(hi-lo+1)*RH,H=RW+24,dpr=Math.min(2,window.devicePixelRatio||1);
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+"px";cv.style.height=H+"px"}
+  const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  g.font="11px sans-serif";g.textBaseline="middle";
+  for(let m=lo;m<=hi;m++){
+    const y=(hi-m)*RH;
+    g.fillStyle=css("--grid");g.fillRect(0,y+RH-1,W,1);
+    if(m%12===0){g.fillStyle=css("--sub");g.fillText(nm(m),4,y+RH/2)}
+  }
+  cv._hit=[];
+  notes.forEach((n,i)=>{
+    const x=PAD+n.s*PX,y=(hi-n.m)*RH+1,w=Math.max(8,n.d*PX-2);
+    g.fillStyle=i===sel?css("--sel"):(ph>=0&&ph>=n.s&&ph<n.s+n.d?css("--rec"):css("--note"));
+    g.beginPath();g.roundRect(x,y,w,RH-3,4);g.fill();
+    cv._hit.push([x,y,w,RH-3,i]);
+    if(n.l){g.fillStyle=css("--ink");g.font="13px 'Gowun Dodum',sans-serif";g.textBaseline="alphabetic";g.fillText(n.l,x,RW+17)}
+  });
+  if(track.length&&$("showCurve").checked){
+    g.strokeStyle=css("--sub");g.lineWidth=1.5;g.beginPath();let lt=-9;
+    track.forEach(q=>{const x=PAD+q.t*PX,y=(hi-q.m)*RH+RH/2-0.5;if(q.t-lt>0.1)g.moveTo(x,y);else g.lineTo(x,y);lt=q.t});
+    g.stroke();
+  }
+  if(ph>=0){g.fillStyle=css("--rec");g.fillRect(PAD+ph*PX,0,2,RW)}
+}
+$("cv").addEventListener("click",e=>{
+  const cv=$("cv"),r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  const h=(cv._hit||[]).find(([a,b,w,hh])=>x>=a-3&&x<=a+w+3&&y>=b-2&&y<=b+hh+2);
+  sel=h?h[4]:-1;
+  if(sel>=0){const n=notes[sel];tone(n.m,ctx().currentTime,0.35)}
+  refresh();
+});
+
+function refresh(){
+  const has=notes.length>0;
+  ["playBtn","snapBtn","upBtn","downBtn","clearBtn","qBtn"].forEach(id=>$(id).disabled=!has);
+  $("sel").classList.toggle("on",sel>=0);
+  $("attachBtn").disabled=!has;
+  if(sel>=0&&document.activeElement!==$("nLyr"))$("nLyr").value=notes[sel].l||"";
+  updCount();save();buildKara();draw();
+}
+const syl=()=>$("lyrics").value.match(/[가-힣]|[A-Za-z0-9']+/g)||[];
+function updCount(){const k=syl().length;$("cnt").textContent="글자 "+k+"개 · 음표 "+notes.length+"개"+(k&&notes.length&&k!==notes.length?" (개수가 달라요)":"")}
+function save(){try{localStorage.setItem("humsong",JSON.stringify({notes,lyrics:$("lyrics").value,title:$("title").value}))}catch(e){}}
+function load(){try{const v=JSON.parse(localStorage.getItem("humsong")||"null");if(v){notes=v.notes||[];$("lyrics").value=v.lyrics||"";$("title").value=v.title||""}}catch(e){}}
+function shiftSel(d){if(sel<0)return;notes[sel].m+=d;tone(notes[sel].m,ctx().currentTime,0.3);refresh()}
+function relayout(i0){ // 길이 바꾼 뒤 뒤쪽 음 밀기
+  for(let i=i0+1;i<notes.length;i++){const p=notes[i-1];if(notes[i].s<p.s+p.d)notes[i].s=p.s+p.d}
+}
+$("recBtn").onclick=toggleRec;
+$("playBtn").onclick=play;
+$("clearBtn").onclick=()=>{if(confirm("멜로디를 모두 지울까요?")){stopPlay();notes=[];sel=-1;$("msg").textContent="";refresh()}};
+$("upBtn").onclick=()=>{track=[];notes.forEach(n=>n.m++);refresh()};
+$("downBtn").onclick=()=>{track=[];notes.forEach(n=>n.m--);refresh()};
+$("nUp").onclick=()=>shiftSel(1);
+$("nDown").onclick=()=>shiftSel(-1);
+$("nLong").onclick=()=>{if(sel<0)return;notes[sel].d+=0.15;relayout(sel);refresh()};
+$("nShort").onclick=()=>{if(sel<0)return;notes[sel].d=Math.max(0.15,notes[sel].d-0.15);refresh()};
+$("nDel").onclick=()=>{if(sel<0)return;notes.splice(sel,1);sel=-1;refresh()};
+$("snapBtn").onclick=()=>{track=[];
+  let bestK=0,bestC=-1;
+  for(let k=0;k<12;k++){const c=notes.filter(n=>MAJOR.includes(((n.m-k)%12+12)%12)).length;if(c>bestC){bestC=c;bestK=k}}
+  notes.forEach(n=>{
+    let b=n.m,bd=99;
+    for(let d=-2;d<=2;d++){if(MAJOR.includes(((n.m+d-bestK)%12+12)%12)&&Math.abs(d)<bd){bd=Math.abs(d);b=n.m+d}}
+    n.m=b});
+  $("msg").textContent="“"+NAMES[bestK]+"” 으뜸음 기준의 장음계로 음을 맞췄어요.";
+  refresh();
+};
+$("lyrics").oninput=()=>{updCount();save()};
+$("attachBtn").onclick=()=>{
+  notes.forEach(n=>{n.l="";delete n.br;delete n.sp});
+  let i=0,total=0;
+  $("lyrics").value.split("\n").forEach(line=>{
+    const re=/[가-힣]|[A-Za-z0-9']+/g;let mm,k=0;
+    while((mm=re.exec(line))){total++;
+      if(notes[i]){notes[i].l=mm[0];if(k===0)notes[i].br=1;else if(/\s/.test(line[mm.index-1]))notes[i].sp=1}
+      i++;k++}
+  });
+  const d=total-notes.length;
+  $("msg2").textContent=d>0?"글자가 "+d+"개 남았어요. 음표를 눌러 ‘음표 나누기’로 늘려 보세요.":d<0?"음표가 "+(-d)+"개 남았어요. 길게 늘이거나 합치거나 삭제해 보세요.":"글자와 음표 개수가 딱 맞아요!";
+  refresh()};
+$("nLyr").oninput=()=>{if(sel>=0){notes[sel].l=$("nLyr").value;refresh()}};
+$("nSplit").onclick=()=>{if(sel<0)return;const n=notes[sel],h=n.d/2;n.d=h;notes.splice(sel+1,0,{m:n.m,s:n.s+h,d:h,l:""});refresh()};
+$("nMerge").onclick=()=>{if(sel<0||sel>=notes.length-1)return;const n=notes[sel],x=notes[sel+1];n.d=x.s+x.d-n.s;notes.splice(sel+1,1);refresh()};
+$("kPlay").onclick=play;
+$("title").oninput=save;
+function wav(buf){
+  const ch=buf.numberOfChannels,n=buf.length,rate=buf.sampleRate,d=new Float32Array(n);
+  for(let c=0;c<ch;c++){const x=buf.getChannelData(c);for(let i=0;i<n;i++)d[i]+=x[i]/ch}
+  const o=new DataView(new ArrayBuffer(44+n*2)),w=(q,t)=>[...t].forEach((c,i)=>o.setUint8(q+i,c.charCodeAt(0)));
+  w(0,"RIFF");o.setUint32(4,36+n*2,true);w(8,"WAVEfmt ");o.setUint32(16,16,true);o.setUint16(20,1,true);o.setUint16(22,1,true);
+  o.setUint32(24,rate,true);o.setUint32(28,rate*2,true);o.setUint16(32,2,true);o.setUint16(34,16,true);w(36,"data");o.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const v=Math.max(-1,Math.min(1,d[i]));o.setInt16(44+i*2,v<0?v*32768:v*32767,true)}
+  return new Blob([o],{type:"audio/wav"});
+}
+$("singBtn").onclick=async()=>{
+  if(counting)return;
+  if(sr&&sr.state==="recording"){stopPlay();return}
+  if(!notes.length)return;
+  stopPlay();
+  if(!await startMic())return;
+  counting=true;let c=3;
+  const begin=()=>{
+    counting=false;sChunks=[];
+    try{sr=new MediaRecorder(stream);sr.ondataavailable=e=>sChunks.push(e.data);
+      sr.onstop=()=>{songBlob=new Blob(sChunks,{type:sr.mimeType});$("myBtn").disabled=$("saveBtn").disabled=false;$("msg3").textContent="녹음이 끝났어요. ‘내 노래 듣기’로 확인하고 저장해 보세요."};sr.start()}
+    catch(e){sr=null;$("msg3").textContent="이 브라우저에서는 녹음을 지원하지 않아요.";return}
+    $("singBtn").textContent="■ 녹음 끝내기";$("msg3").textContent="녹음 중… 화면을 보며 불러보세요.";play();
+  };
+  const tick=()=>{if(c>0){$("msg3").textContent=c+"…";tone(84,ac.currentTime,0.08,0.2);c--;setTimeout(tick,700)}else begin()};
+  tick();
+};
+$("myBtn").onclick=()=>{
+  if(!songBlob)return;
+  if(myAudio&&!myAudio.paused){myAudio.pause();return}
+  myAudio=new Audio(URL.createObjectURL(songBlob));
+  const reset=()=>{$("myBtn").textContent="내 노래 듣기";kfill(-1)};
+  myAudio.onended=reset;myAudio.onpause=reset;
+  const f=()=>{if(!myAudio||myAudio.paused||myAudio.ended)return;kfill(myAudio.currentTime-0.15);requestAnimationFrame(f)};
+  myAudio.play().then(()=>{$("myBtn").textContent="■ 멈춤";f()});
+};
+$("saveBtn").onclick=async()=>{
+  if(!songBlob)return;
+  $("msg3").textContent="파일을 만드는 중이에요…";
+  try{
+    const buf=await ctx().decodeAudioData(await songBlob.arrayBuffer());
+    const name=($("title").value.trim()||"내노래")+".wav",b=wav(buf),file=new File([b],name,{type:"audio/wav"});
+    if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});
+    else{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click()}
+    $("msg3").textContent="저장했어요: "+name;
+  }catch(e){$("msg3").textContent=e&&e.name==="AbortError"?"저장을 취소했어요.":"저장하지 못했어요. 다시 시도해 주세요."}
+};
+$("showCurve").onchange=draw;
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{cc={};draw()});
+load();refresh();
+</script>
+</body>
+</html>
